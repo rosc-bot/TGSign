@@ -1,0 +1,13 @@
+{
+  "name": "媒体控制台",
+  "short_name": "媒体控制台",
+  "description": "媒体保活与自动化签到中心",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0c1222",
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
