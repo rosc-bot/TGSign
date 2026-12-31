@@ -275,6 +275,19 @@ function translateJobType(type) {
 
 function translateErrorMessage(msg) {
     if (!msg || typeof msg !== "string") return "未知错误";
+    const multiAccountMatch = msg.match(/^(\d+\/\d+ 个 Emby 账号保活失败) — (.+)$/s);
+    if (multiAccountMatch) {
+        const accountErrors = multiAccountMatch[2].split(/;\s*/).map((entry) => {
+            const separator = entry.indexOf(": ");
+            if (separator < 1) return null;
+            const accountName = entry.slice(0, separator).trim();
+            const accountError = entry.slice(separator + 2).trim();
+            return `• ${accountName}：${translateErrorMessage(accountError)}`;
+        });
+        if (accountErrors.every(Boolean)) {
+            return `${multiAccountMatch[1]}：\n${accountErrors.join("\n")}`;
+        }
+    }
     
     const timeoutMatch = msg.match(/Timed out after (\d+)ms waiting for bot reply/i) || msg.match(/等机器人回复超时（(\d+)\s*秒/);
     if (timeoutMatch) {

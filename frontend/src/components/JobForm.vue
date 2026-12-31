@@ -25,7 +25,7 @@
         </select>
       </div>
       <div>
-        <label class="label">{{ form.jobType === 'embywatch' ? 'Emby 服务器完整地址 *' : '目标机器人用户名' }}</label>
+        <label class="label">{{ form.jobType === 'embywatch' ? 'Emby 服务器完整地址（主线路）*' : '目标机器人用户名' }}</label>
         <input v-model="form.botUsername" class="input font-mono" :placeholder="form.jobType === 'embywatch' ? 'https://emby.example.com' : 'demo_sign_bot'" />
       </div>
     </div>
@@ -82,6 +82,17 @@
 
     <!-- embywatch -->
     <template v-if="form.jobType === 'embywatch'">
+      <div>
+        <label class="label">备用线路（可选，主线路失败自动按顺序尝试）</label>
+        <div v-for="(u, i) in backupRoutes" :key="i" class="flex flex-wrap gap-2 mb-2">
+          <input v-model="backupRoutes[i]" class="input flex-1 min-w-[220px] font-mono" :placeholder="`备用线路 ${i + 1}：https://emby2.example.com`" />
+          <button v-if="i > 0" class="btn-ghost" @click="moveRoute(i, -1)">上移</button>
+          <button v-if="i < backupRoutes.length - 1" class="btn-ghost" @click="moveRoute(i, 1)">下移</button>
+          <button class="btn-ghost !text-rose-600" @click="backupRoutes.splice(i, 1)">移除</button>
+        </div>
+        <button class="btn-ghost" @click="backupRoutes.push('')">+ 添加备用线路</button>
+        <p class="text-[11px] text-slate-400 mt-1">同一 Emby 的不同域名/入口填这里；运行时主线路出问题会自动切到下一条，全部失败才报错。</p>
+      </div>
       <div>
         <label class="label">Emby 登录账号</label>
         <div v-for="(acc, i) in embyAccounts" :key="i" class="flex flex-wrap gap-2 mb-2">
@@ -234,6 +245,19 @@ const embyAccounts = ref(
     ? cfg0.accounts.map(a => ({ username: a.username || '', password: a.password || '' }))
     : [{ username: cfg0.username || '', password: cfg0.password || '' }]
 )
+const normUrl = u => String(u || '').trim().replace(/\/+$/, '')
+const backupRoutes = ref(
+  (Array.isArray(cfg0.serverUrls) ? cfg0.serverUrls : [])
+    .map(normUrl)
+    .filter(u => u && u.toLowerCase() !== normUrl(src.botUsername).toLowerCase())
+)
+function moveRoute(i, d) {
+  const j = i + d
+  if (j < 0 || j >= backupRoutes.value.length) return
+  const t = backupRoutes.value[i]
+  backupRoutes.value[i] = backupRoutes.value[j]
+  backupRoutes.value[j] = t
+}
 const actionsText = ref(JSON.stringify(cfg0.actions || [], null, 2))
 const embySwitches = [
   { key: 'markWatched', label: '播放完毕后标记已看' },
@@ -299,6 +323,17 @@ function build() {
     if (accs.some(a => !a.password)) throw new Error('Emby 账号密码不完整')
     const names = accs.map(a => a.username)
     if (new Set(names).size !== names.length) throw new Error('Emby 账号用户名重复')
+    const primary = normUrl(form.botUsername)
+    if (!/^https?:\/\//i.test(primary)) throw new Error('Emby 主线路地址必须以 http:// 或 https:// 开头')
+    const backups = []
+    for (const u of backupRoutes.value.map(normUrl).filter(Boolean)) {
+      if (!/^https?:\/\//i.test(u)) throw new Error(`备用线路地址必须以 http:// 或 https:// 开头：${u}`)
+      if (u.toLowerCase() === primary.toLowerCase() || backups.some(b => b.toLowerCase() === u.toLowerCase())) continue
+      backups.push(u)
+    }
+    form.botUsername = primary
+    if (backups.length) c.serverUrls = [primary, ...backups]
+    else delete c.serverUrls
     Object.assign(c, {
       accounts: accs, username: accs[0]?.username || '', password: accs[0]?.password || '',
       playDuration: cfg.playDuration, ...(cfg.userAgent?.trim() ? { userAgent: cfg.userAgent.trim() } : {}), ...(cfg.deviceName?.trim() ? { deviceName: cfg.deviceName.trim() } : {}), library: cfg.library,

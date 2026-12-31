@@ -191,7 +191,7 @@ router.get("/", (req, res) => {
 });
 // Verify Emby server reachability and credentials without creating a job
 router.post("/test-emby", async (req, res) => {
-    const { serverUrl, username, password, userAgent, deviceName, proxyId } = req.body ?? {};
+    const { serverUrl, serverUrls, username, password, userAgent, deviceName, proxyId } = req.body ?? {};
     if (!serverUrl || !username || !password) {
         res
             .status(400)
@@ -215,6 +215,7 @@ router.post("/test-emby", async (req, res) => {
     }
     try {
         const result = await (0, embywatch_1.testEmbyConnection)(serverUrl, {
+            ...(Array.isArray(serverUrls) && serverUrls.length ? { serverUrls } : {}),
             username,
             password,
             userAgent,

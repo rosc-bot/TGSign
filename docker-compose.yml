@@ -1,6 +1,8 @@
 name: tg-media-checkin
 services:
   tg-media-checkin:
+    mem_limit: 2048m
+    memswap_limit: 2560m
     # 钉住 digest：重建/换机器都跑同一版镜像（升级时改这里并 docker compose pull）
     image: liveinaus/bemby@sha256:10d9c285ed48445e3e971178d32532b5dde90d1b45ef9dfe0ee1d1fcbf1b92b8
     container_name: tg-media-checkin

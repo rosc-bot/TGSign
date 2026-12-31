@@ -58,6 +58,23 @@ function sanitizeJobConfig(config) {
     else if (c.deviceName != null && typeof c.deviceName !== "string") {
         delete c.deviceName;
     }
+    // 观影保活多线路：只保留合法 http(s) 地址，去重去尾斜杠；空则删字段（单线路旧配置不变）
+    if (c.serverUrls != null) {
+        const seen = new Set();
+        const urls = [];
+        for (const v of Array.isArray(c.serverUrls) ? c.serverUrls : []) {
+            const raw = typeof v === "string" ? v : (v && typeof v === "object" ? v.url : "");
+            const u = String(raw ?? "").trim().replace(/\/+$/, "");
+            if (!/^https?:\/\//i.test(u) || seen.has(u.toLowerCase()))
+                continue;
+            seen.add(u.toLowerCase());
+            urls.push(u);
+        }
+        if (urls.length)
+            c.serverUrls = urls;
+        else
+            delete c.serverUrls;
+    }
     return c;
 }
 function maskConfigSecrets(raw) {

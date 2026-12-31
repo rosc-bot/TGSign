@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmbywatchError = void 0;
 exports.normalizeEmbyAccounts = normalizeEmbyAccounts;
+exports.normalizeServerUrls = normalizeServerUrls;
 exports.testEmbyConnection = testEmbyConnection;
 exports.runEmbywatch = runEmbywatch;
 class EmbywatchError extends Error {
@@ -33,6 +34,30 @@ function normalizeEmbyAccounts(config) {
     if (out.length === 0) {
         pushAcc(config?.username, config?.password);
     }
+    return out;
+}
+
+// 多线路：主地址（botUsername）+ config.serverUrls 备用线路，按顺序尝试。
+// 兼容 routes: [{url}] 写法；去重、去尾斜杠，只保留 http(s) 地址。
+function normalizeServerUrls(serverUrl, config) {
+    const out = [];
+    const seen = new Set();
+    const push = (v) => {
+        const raw = typeof v === 'string' ? v : (v && typeof v === 'object' ? v.url : '');
+        const u = String(raw ?? '').trim().replace(/\/+$/, '');
+        if (!/^https?:\/\//i.test(u))
+            return;
+        const key = u.toLowerCase();
+        if (seen.has(key))
+            return;
+        seen.add(key);
+        out.push(u);
+    };
+    push(serverUrl);
+    if (Array.isArray(config?.serverUrls))
+        config.serverUrls.forEach(push);
+    if (Array.isArray(config?.routes))
+        config.routes.forEach(push);
     return out;
 }
 const undici_1 = require("undici");
@@ -318,7 +343,7 @@ async function authenticateEmby(serverUrl, opts) {
  * can confirm the server is reachable and the credentials are valid before a
  * job is saved.
  */
-async function testEmbyConnection(serverUrl, opts) {
+async function testEmbyConnectionOne(serverUrl, opts) {
     const ua = (typeof opts.userAgent === 'string' ? opts.userAgent.trim() : opts.userAgent) || (getSetting('default_ua') || '').trim() || DEFAULT_UA;
     const deviceName = resolveDeviceName((typeof opts.deviceName === 'string' ? opts.deviceName.trim() : opts.deviceName) || getSetting('default_device_name') || 'Mac', opts.username, serverUrl);
     const deviceId = resolveDeviceId(opts.deviceId, serverUrl, opts.username);
@@ -344,6 +369,21 @@ async function testEmbyConnection(serverUrl, opts) {
         if (auth?.AccessToken)
             await logoutEmby(serverUrl, { ua, deviceName, deviceId, proxyUrl, useTokenHeaderOnly, token: auth.AccessToken });
     }
+}
+
+/** 多线路连接测试：逐条尝试，任一成功即返回并标明用的哪条。 */
+async function testEmbyConnection(serverUrl, opts) {
+    const routes = normalizeServerUrls(serverUrl, opts);
+    if (routes.length <= 1)
+        return testEmbyConnectionOne(routes[0] ?? serverUrl, opts);
+    const failures = [];
+    for (let i = 0; i < routes.length; i++) {
+        const r = await testEmbyConnectionOne(routes[i], opts);
+        if (r.ok)
+            return { ...r, serverUrl: routes[i], routeIndex: i + 1, routeCount: routes.length, routeFailures: failures };
+        failures.push({ serverUrl: routes[i], error: r.error });
+    }
+    return { ok: false, error: `全部 ${routes.length} 条线路均连接失败：` + failures.map((f, i) => `${i + 1}) ${f.serverUrl} — ${f.error}`).join('；'), routeFailures: failures };
 }
 /**
  * Release the login session so zombie sessions don't pile up against the
@@ -1357,14 +1397,50 @@ async function runAuthenticatedEmbywatch(serverUrl, config, signal, session) {
         realWatchTranscoded: transcoded ? true : undefined,
     };
 }
+
+/**
+ * 单账号多线路：按顺序逐条尝试，某条失败自动切下一条；
+ * 全部失败才抛错，并把每条的失败原因汇总。并发上限是账号级问题，
+ * 换线路无济于事且可能加重，直接抛出不切换。
+ */
+async function runSingleWithRouteFallback(routes, config, signal, deviceSuffix) {
+    const failures = [];
+    for (let i = 0; i < routes.length; i++) {
+        throwIfAborted(signal);
+        try {
+            const res = await runSingleEmbywatch(routes[i], config, signal, deviceSuffix);
+            if (failures.length > 0)
+                console.log(`[embywatch] 线路 ${i + 1}/${routes.length} (${routes[i]}) 成功，前 ${failures.length} 条失败已自动切换`);
+            return { ...res, serverUrl: routes[i], routeIndex: i + 1, routeCount: routes.length, ...(failures.length ? { routeFailures: failures } : {}) };
+        }
+        catch (err) {
+            throwIfAborted(signal);
+            if (err?.code === 'EMBY_CONCURRENT_LIMIT')
+                throw err;
+            const msg = err instanceof Error ? err.message : String(err);
+            failures.push({ serverUrl: routes[i], error: msg });
+            if (i + 1 < routes.length)
+                console.warn(`[embywatch] 线路 ${i + 1}/${routes.length} (${routes[i]}) 失败：${msg} — 自动尝试下一条线路`);
+        }
+    }
+    const err = new Error(routes.length > 1
+        ? `全部 ${routes.length} 条线路均失败：` + failures.map((f, i) => `${i + 1}) ${f.serverUrl} — ${f.error}`).join('；')
+        : failures[0].error);
+    err.routeFailures = failures;
+    throw err;
+}
 async function runEmbywatch(serverUrl, config, signal, runState) {
     throwIfAborted(signal);
     const accounts = normalizeEmbyAccounts(config);
     if (accounts.length === 0) {
         throw new Error('请填写 Emby 用户名和密码');
     }
+    const routes = normalizeServerUrls(serverUrl, config);
+    if (routes.length === 0) {
+        throw new Error('请填写 Emby 服务器地址（http:// 或 https:// 开头）');
+    }
     if (accounts.length === 1) {
-        return runSingleEmbywatch(serverUrl, { ...config, username: accounts[0].username, password: accounts[0].password }, signal);
+        return runSingleWithRouteFallback(routes, { ...config, username: accounts[0].username, password: accounts[0].password }, signal);
     }
     const completedMap = runState?.completedAccounts instanceof Map ? runState.completedAccounts : null;
     const accountResults = [];
@@ -1382,7 +1458,7 @@ async function runEmbywatch(serverUrl, config, signal, runState) {
                 await sleep(staggerMs, signal);
         }
         try {
-            const res = await runSingleEmbywatch(serverUrl, { ...config, username: acc.username, password: acc.password }, signal, i > 0 ? String(i + 1) : undefined);
+            const res = await runSingleWithRouteFallback(routes, { ...config, username: acc.username, password: acc.password }, signal, i > 0 ? String(i + 1) : undefined);
             const entry = { username: acc.username, ok: true, ...res };
             completedMap?.set(acc.username, entry);
             accountResults.push(entry);
