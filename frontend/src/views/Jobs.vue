@@ -1,17 +1,16 @@
 <template>
   <div class="space-y-4">
-    <div class="card p-3 flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-white/[.08]">
       <div class="flex gap-1.5 overflow-x-auto">
         <button v-for="f in filters" :key="f.key" class="chip" :class="{ 'chip-active': filter === f.key }" @click="filter = f.key">
           {{ f.label }} ({{ f.count }})
         </button>
       </div>
       <div class="relative flex-1 min-w-[180px]">
-        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">🔍</span>
-        <input v-model="search" class="input !pl-9" placeholder="搜索服务名称 / Bot / 网址..." />
+        <input v-model="search" class="input" placeholder="搜索服务名称 / Bot / 网址..." />
       </div>
       <button class="btn-ghost" @click="merged = !merged">合并卡片 ({{ merged ? '开启' : '关闭' }})</button>
-      <button class="btn-ghost" @click="openTrash">🗑️ 回收站</button>
+      <button class="btn-ghost" @click="openTrash">回收站</button>
       <button class="btn-primary" @click="openCreate">+ 新建任务</button>
     </div>
 
@@ -21,8 +20,8 @@
       </button>
     </div>
 
-    <div v-if="selected.size" class="card p-3 flex flex-wrap items-center gap-2 !border-sky-400/40">
-      <span class="text-[13px] font-bold text-sky-200">已选 {{ selected.size }} 项</span>
+    <div v-if="selected.size" class="flex flex-wrap items-center gap-2 px-4 py-3 rounded-lg bg-amber-500/[.07] border-l-2 border-amber-500/70">
+      <span class="text-[13px] font-bold text-amber-200">已选 {{ selected.size }} 项</span>
       <button class="btn-ghost" @click="batchEnabled(true)">启用</button>
       <button class="btn-ghost" @click="batchEnabled(false)">暂停</button>
       <button class="btn-ghost" @click="windowModal = true">修改窗口</button>
@@ -31,28 +30,25 @@
       <button class="btn-ghost" @click="selected.clear()">取消选择</button>
     </div>
 
-    <div v-if="!groups.length" class="card p-12 text-center">
-      <p class="text-4xl">🗂️</p>
-      <p class="text-slate-400 text-[14px] mt-3">暂无任务，点击「新建任务」创建第一个。</p>
-    </div>
+    <div v-if="!groups.length" class="empty">暂无任务，点击「新建任务」创建第一个。</div>
 
-    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-      <article v-for="g in groups" :key="g.key" class="card overflow-hidden flex flex-col hover:border-sky-400/35 transition">
-        <div class="h-1.5 bg-gradient-to-r" :class="jobState(g.jobs[0]).bar"></div>
+    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <article v-for="g in groups" :key="g.key" class="card overflow-hidden flex flex-col hover:border-white/20 transition">
+        
         <div class="p-5 flex flex-col flex-1">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <h3 class="text-[17px] font-black tracking-tight text-white truncate">{{ g.name }}</h3>
-              <p class="font-mono text-[12px] text-sky-300/80 truncate mt-0.5">{{ g.bot }}</p>
+              <p class="font-mono text-[12px] text-slate-400 truncate mt-0.5">{{ g.bot }}</p>
             </div>
             <span class="badge shrink-0" :class="g.badgeCls">{{ g.badge }}</span>
           </div>
 
-          <div class="mt-4 space-y-3 flex-1">
-            <div v-for="job in g.jobs" :key="job.id" class="relative rounded-2xl border border-white/[.08] bg-black/25 p-3.5 overflow-hidden">
-              <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b" :class="jobState(job).bar"></div>
+          <div class="mt-2 flex-1 divide-y divide-white/[.07]">
+            <div v-for="job in g.jobs" :key="job.id" class="relative py-4 pl-3.5 overflow-hidden">
+              <div class="absolute left-0 top-4 bottom-4 w-[2px] rounded" :class="jobState(job).bar"></div>
               <div class="flex items-center gap-2 flex-wrap">
-                <input type="checkbox" class="w-4 h-4 accent-sky-500" :checked="selected.has(job.id)" @change="toggleSelect(job.id)" />
+                <input type="checkbox" class="w-4 h-4 accent-amber-500" :checked="selected.has(job.id)" @change="toggleSelect(job.id)" />
                 <span class="badge" :class="JOB_TYPES[job.jobType]?.cls">{{ JOB_TYPES[job.jobType]?.emoji }} {{ JOB_TYPES[job.jobType]?.label }}</span>
                 <span class="badge" :class="jobState(job).cls">
                   <span v-if="isRunning(job)" class="spin inline-block">⟳</span>{{ jobState(job).text }}
@@ -77,14 +73,14 @@
                 </div>
               </div>
               <p v-if="lastLog(job)?.message" class="mt-2 text-[12px] leading-relaxed line-clamp-2"
-                :class="lastLog(job).status === 'failed' ? 'text-rose-300' : (lastLog(job).status === 'running' ? 'text-sky-300' : 'text-slate-400')">{{ translateLogText(lastLog(job).message) }}</p>
+                :class="lastLog(job).status === 'failed' ? 'text-rose-300' : (lastLog(job).status === 'running' ? 'text-amber-300' : 'text-slate-400')">{{ translateLogText(lastLog(job).message) }}</p>
               <div class="mt-3 pt-3 border-t border-white/[.07] flex items-center gap-1.5">
                 <Toggle :model-value="!!job.enabled" @update:model-value="toggleEnabled(job, $event)" />
                 <span class="text-[12px] font-semibold mr-auto" :class="job.enabled ? 'text-emerald-300' : 'text-slate-500'">{{ job.enabled ? '已启用' : '已暂停' }}</span>
                 <button class="icon-btn" title="单独执行" :disabled="isRunning(job)" @click="runJob(job)">
                   <span v-if="isRunning(job)" class="spin">⟳</span><span v-else>▶</span>
                 </button>
-                <button class="icon-btn" title="单独编辑" @click="openEdit(job)">✏️</button>
+                <button class="icon-btn" title="单独编辑" @click="openEdit(job)">✎</button>
                 <button class="icon-btn" title="一键复制" @click="cloneJob(job)">⧉</button>
                 <button class="icon-btn !text-rose-400" title="单独删除" @click="deleteJob(job)">🗑</button>
               </div>
@@ -93,7 +89,7 @@
 
           <div class="mt-4 pt-3.5 border-t border-white/[.08] flex items-center gap-2">
             <span class="text-[12px] text-slate-400 flex-1">包含 {{ g.jobs.length }} 个子调度</span>
-            <button class="btn-ghost !text-sky-300" :disabled="g.jobs.some(isRunning)" @click="runGroup(g)">▶ 同时执行</button>
+            <button class="btn-ghost" :disabled="g.jobs.some(isRunning)" @click="runGroup(g)">▶ 同时执行</button>
             <button class="icon-btn !text-rose-400" title="删除该服务及其所有子任务（移入回收站）" @click="deleteGroup(g)">🗑</button>
           </div>
         </div>
@@ -242,12 +238,12 @@ function healthBarCls(job) {
   return { ok: 'bg-emerald-400', soon: 'bg-amber-400', overdue: 'bg-rose-500', paused: 'bg-slate-500' }[health(job).level]
 }
 function jobState(job) {
-  if (isRunning(job)) return { bar: 'from-sky-400 to-indigo-500', text: '执行中', cls: 'bg-sky-400/10 text-sky-300 border-sky-400/40' }
-  if (!job.enabled) return { bar: 'from-slate-500 to-slate-600', text: '已暂停', cls: 'bg-white/[.06] text-slate-400 border-white/10' }
+  if (isRunning(job)) return { bar: 'bg-amber-400', text: '执行中', cls: 'bg-amber-400/10 text-amber-300 border-amber-400/40' }
+  if (!job.enabled) return { bar: 'bg-slate-500', text: '已暂停', cls: 'bg-white/[.06] text-slate-400 border-white/10' }
   const l = lastLog(job)
-  if (l?.status === 'failed') return { bar: 'from-rose-400 to-rose-600', text: '上次失败', cls: 'bg-rose-400/10 text-rose-300 border-rose-400/40' }
-  if (l?.status === 'success' || (!l && job.lastSuccessAt)) return { bar: 'from-emerald-400 to-teal-500', text: '上次成功', cls: 'bg-emerald-400/10 text-emerald-300 border-emerald-400/40' }
-  return { bar: 'from-amber-300 to-amber-500', text: '待首次运行', cls: 'bg-amber-400/10 text-amber-300 border-amber-300/40' }
+  if (l?.status === 'failed') return { bar: 'bg-rose-400', text: '上次失败', cls: 'bg-rose-400/10 text-rose-300 border-rose-400/40' }
+  if (l?.status === 'success' || (!l && job.lastSuccessAt)) return { bar: 'bg-emerald-400', text: '上次成功', cls: 'bg-emerald-400/10 text-emerald-300 border-emerald-400/40' }
+  return { bar: 'bg-amber-300', text: '待首次运行', cls: 'bg-amber-400/10 text-amber-300 border-amber-300/40' }
 }
 function accountName(job) { return store.accounts.find(a => a.id === job.accountId)?.name || '' }
 
