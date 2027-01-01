@@ -7,38 +7,34 @@
 html { -webkit-tap-highlight-color: transparent; }
 body {
   font-size: 14px;
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgba(56, 189, 248, .16), transparent 60%),
-    radial-gradient(800px 520px at -10% 20%, rgba(99, 102, 241, .18), transparent 60%),
-    radial-gradient(700px 500px at 50% 115%, rgba(16, 185, 129, .10), transparent 60%),
-    #070b16;
+  background: #0c1118;
   background-attachment: fixed;
   color: #e6edf7;
 }
-::selection { background: rgba(56, 189, 248, .35); }
+::selection { background: rgba(217, 154, 61, .35); }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .28); border-radius: 99px; }
 *::-webkit-scrollbar-track { background: transparent; }
 
 .btn { @apply inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 rounded-xl text-[13px] font-semibold transition disabled:opacity-50 disabled:pointer-events-none active:scale-[.98]; }
-.btn-primary { @apply btn text-white shadow-lg shadow-sky-500/25; background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+.btn-primary { @apply btn; background: #d99a3d; color: #1a1408; }
 .btn-primary:hover { filter: brightness(1.12); }
 .btn-ghost { @apply btn text-slate-200 border border-white/10 bg-white/[.04] hover:bg-white/[.09]; }
-.btn-danger { @apply btn text-white shadow-lg shadow-rose-500/25; background: linear-gradient(135deg, #f43f5e, #e11d48); }
+.btn-danger { @apply btn text-white; background: #b23a48; }
 .icon-btn { @apply inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-300 border border-white/10 bg-white/[.04] hover:bg-white/[.1] hover:text-white transition disabled:opacity-50 disabled:pointer-events-none active:scale-95; }
-.input { @apply w-full min-h-[42px] px-3 py-2 rounded-xl text-[13px] text-slate-100 outline-none transition border border-white/10 bg-white/[.04] placeholder:text-slate-500 focus:border-sky-400/60 focus:ring-2 focus:ring-sky-400/25 focus:bg-white/[.06]; }
+.input { @apply w-full min-h-[42px] px-3 py-2 rounded-xl text-[13px] text-slate-100 outline-none transition border border-white/10 bg-white/[.04] placeholder:text-slate-500 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/25 focus:bg-white/[.06]; }
 select.input option { background: #0e1626; color: #e6edf7; }
 .label { @apply block text-[13px] font-semibold text-slate-300 mb-1.5; }
 .card {
-  background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.022));
+  background: #141b26;
   border: 1px solid rgba(148, 163, 184, .16);
-  border-radius: 1.25rem;
-  box-shadow: 0 18px 40px -22px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.05);
+  border-radius: .75rem;
+  box-shadow: none;
   backdrop-filter: blur(8px);
 }
 .badge { @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap; }
 .chip { @apply inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-full text-[13px] font-semibold text-slate-400 border border-transparent hover:bg-white/[.06] hover:text-slate-100 transition whitespace-nowrap; }
-.chip-active { @apply text-white border-sky-400/40; background: linear-gradient(135deg, rgba(14,165,233,.85), rgba(99,102,241,.85)); box-shadow: 0 8px 20px -8px rgba(56,189,248,.7); }
+.chip-active { @apply border-amber-500/50; background: #d99a3d; color: #1a1408; }
 .th { @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap; background: rgba(255,255,255,.03); }
 .td { @apply px-4 py-3 text-[13px] text-slate-300 align-middle; }
 .spin { animation: spin 1s linear infinite; }
