@@ -24,7 +24,7 @@ function rowToTemplate(row) {
         replyTimeoutMs: row.reply_timeout_ms,
         retryMax: row.retry_max,
         enabled: Boolean(row.enabled),
-        config: (0, scheduler_utils_1.maskConfigSecrets)(row.config ?? null),
+        config: row.config ?? null, // admin-authenticated; real password for eye-toggle
         startCommand: row.start_command || '/start',
         checkinButton: row.checkin_button || '签到',
         createdAt: row.created_at,
