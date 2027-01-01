@@ -1,10 +1,8 @@
 <template>
   <!-- 登录页 -->
   <div v-if="!store.loggedIn" class="min-h-dvh flex items-center justify-center p-4 relative overflow-hidden">
-    <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-40 -left-32 w-[28rem] h-[28rem] rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
     <form class="card relative w-full max-w-[430px] !rounded-[2rem] p-8 sm:p-10 page-in" @submit.prevent="login">
-      <div class="w-16 h-16 rounded-[1.4rem] bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white text-3xl font-black flex items-center justify-center shadow-2xl shadow-sky-500/40">签</div>
+      <div class="w-16 h-16 rounded-[1.4rem] bg-[#d99a3d] text-[#1a1408] text-3xl font-black flex items-center justify-center">签</div>
       <h1 class="mt-6 text-[28px] leading-tight font-black tracking-tight text-white">媒体控制台</h1>
       <p class="mt-1.5 text-[14px] text-slate-400">媒体保活与自动化签到中心</p>
       <div class="mt-8 space-y-4">
@@ -17,7 +15,7 @@
           <PasswordInput v-model="password" class="input !min-h-[50px] !text-[15px] !rounded-2xl" placeholder="请输入密码" autocomplete="current-password" required />
         </div>
         <p v-if="loginError" class="px-4 py-3 rounded-2xl bg-rose-500/10 border border-rose-400/30 text-[13px] text-rose-300">⚠️ {{ loginError }}</p>
-        <button class="w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-[15px] font-bold shadow-xl shadow-sky-500/30 hover:brightness-110 active:scale-[.99] transition disabled:opacity-60" :disabled="loggingIn">
+        <button class="w-full min-h-[52px] rounded-2xl bg-[#d99a3d] text-[#1a1408] text-[15px] font-bold hover:brightness-110 active:scale-[.99] transition disabled:opacity-60" :disabled="loggingIn">
           <span v-if="loggingIn" class="spin inline-block">⟳</span> {{ loggingIn ? '正在验证...' : '立即登录 →' }}
         </button>
         <p class="text-center text-[12px] text-slate-500 pt-1">私有专属 · 自动化调度就绪</p>
@@ -28,11 +26,11 @@
 
   <!-- 主界面：无侧边栏，顶栏 + 底部悬浮导航 -->
   <div v-else class="min-h-dvh flex flex-col">
-    <header class="sticky top-0 z-20 backdrop-blur-xl bg-[#070b16]/80 border-b border-white/[.07]">
+    <header class="sticky top-0 z-20 backdrop-blur-xl bg-[#0c1118]/90 border-b border-white/[.07]">
       <div class="max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white text-[16px] font-black flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/35">管</div>
+        <div class="w-10 h-10 rounded-2xl bg-[#d99a3d] text-[#1a1408] text-[16px] font-black flex items-center justify-center shrink-0">管</div>
         <div class="flex-1 min-w-0">
-          <p class="text-[11px] font-bold tracking-[.18em] text-sky-400 flex items-center gap-1.5">
+          <p class="text-[11px] font-bold tracking-[.18em] text-amber-500 flex items-center gap-1.5">
             综合管理控制台
             <span class="hidden sm:inline-flex items-center gap-1 text-slate-500 tracking-normal font-semibold">
               · <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>节点出口 {{ exitName }}
@@ -62,11 +60,11 @@
     </main>
 
     <!-- 底部悬浮导航（桌面/移动一致）：只留大屏/任务/日志/设置 -->
-    <nav class="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[520px] z-30 rounded-[1.6rem] border border-white/10 bg-[#0c1426]/90 backdrop-blur-xl shadow-2xl shadow-black/60 pb-[env(safe-area-inset-bottom)]">
+    <nav class="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[520px] z-30 rounded-[1.6rem] border border-white/10 bg-[#10161f]/95 backdrop-blur-xl shadow-2xl shadow-black/60 pb-[env(safe-area-inset-bottom)]">
       <div class="grid grid-cols-4 px-1.5 py-1.5">
         <button v-for="item in bottomNav" :key="item.key"
           class="relative flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-[1.15rem] text-[11px] font-bold transition"
-          :class="isActive(item.key) ? 'text-white bg-gradient-to-br from-sky-500 to-indigo-500 shadow-lg shadow-sky-500/35' : 'text-slate-400 hover:text-white hover:bg-white/[.06]'"
+          :class="isActive(item.key) ? 'text-[#1a1408] bg-[#d99a3d]' : 'text-slate-400 hover:text-white hover:bg-white/[.06]'"
           @click="go(item.key)">
           <span class="text-[19px] leading-none">{{ item.icon }}</span>
           {{ item.label }}
