@@ -77,8 +77,10 @@ function rowToJob(row) {
     };
 }
 function toPublicJob(row) {
-    const j = rowToJob(row);
-    return { ...j, config: (0, scheduler_utils_1.maskConfigSecrets)(j.config) };
+    // /api/jobs is behind requireAuth (admin session); return real config so the
+    // panel password eye-toggle can show the actual password (user requirement).
+    // unmaskConfigSecrets on save still handles old clients echoing the mask.
+    return rowToJob(row);
 }
 const JOB_SORTS = {
     name: "j.name COLLATE NOCASE",
