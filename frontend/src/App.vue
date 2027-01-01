@@ -14,7 +14,7 @@
         </div>
         <div>
           <label class="label">管理员密码</label>
-          <input v-model="password" type="password" class="input !min-h-[50px] !text-[15px] !rounded-2xl" placeholder="请输入密码" autocomplete="current-password" required />
+          <PasswordInput v-model="password" class="input !min-h-[50px] !text-[15px] !rounded-2xl" placeholder="请输入密码" autocomplete="current-password" required />
         </div>
         <p v-if="loginError" class="px-4 py-3 rounded-2xl bg-rose-500/10 border border-rose-400/30 text-[13px] text-rose-300">⚠️ {{ loginError }}</p>
         <button class="w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-[15px] font-bold shadow-xl shadow-sky-500/30 hover:brightness-110 active:scale-[.99] transition disabled:opacity-60" :disabled="loggingIn">
@@ -91,6 +91,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { store, toast, loadAll, loadLogs, loadStatus, loadJobs, todayStats, proxies, goLogs, bjToday, resolveConfirm } from './store.js'
 import { post, setUnauthorizedHandler } from './api.js'
 import Toasts from './components/Toasts.vue'
+import PasswordInput from './components/PasswordInput.vue'
 import Dashboard from './views/Dashboard.vue'
 import Jobs from './views/Jobs.vue'
 import Templates from './views/Templates.vue'

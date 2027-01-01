@@ -97,7 +97,7 @@
         <label class="label">Emby 登录账号</label>
         <div v-for="(acc, i) in embyAccounts" :key="i" class="flex flex-wrap gap-2 mb-2">
           <input v-model="acc.username" class="input flex-1 min-w-[140px]" placeholder="用户名" />
-          <input v-model="acc.password" type="password" class="input flex-1 min-w-[140px]" placeholder="密码" />
+          <PasswordInput v-model="acc.password" class="input flex-1 min-w-[140px]" placeholder="密码" />
           <button v-if="embyAccounts.length > 1" class="btn-ghost !text-rose-600" @click="embyAccounts.splice(i, 1)">移除此账号</button>
         </div>
         <button class="btn-ghost" @click="embyAccounts.push({ username: '', password: '' })">+ 添加账号</button>
@@ -208,6 +208,7 @@
 <script setup>
 import { reactive, ref, computed, watch } from 'vue'
 import { store, parseConfig, proxies, isValidWindow } from '../store.js'
+import PasswordInput from './PasswordInput.vue'
 
 const props = defineProps({ initial: Object, isTemplate: Boolean })
 const src = props.initial || {}

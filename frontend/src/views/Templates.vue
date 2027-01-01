@@ -70,7 +70,7 @@
               </label>
               <div v-if="dispatch.jobType === 'embywatch' && chosen.has(a.id)" class="flex flex-wrap gap-2 mt-2">
                 <input v-model="embyCreds[a.id].username" class="input flex-1 min-w-[140px]" placeholder="Emby 用户名" />
-                <input v-model="embyCreds[a.id].password" type="password" class="input flex-1 min-w-[140px]" placeholder="Emby 密码" />
+                <PasswordInput v-model="embyCreds[a.id].password" class="input flex-1 min-w-[140px]" placeholder="Emby 密码" />
               </div>
             </div>
           </div>
@@ -95,6 +95,7 @@ import { get, post, put, del } from '../api.js'
 import Modal from '../components/Modal.vue'
 import Toggle from '../components/Toggle.vue'
 import JobForm from '../components/JobForm.vue'
+import PasswordInput from '../components/PasswordInput.vue'
 
 const search = ref('')
 const filter = ref('all')

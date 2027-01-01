@@ -99,7 +99,7 @@
         </div>
         <div v-else>
           <label class="label">两步验证密码</label>
-          <input v-model="authPassword" type="password" class="input" />
+          <PasswordInput v-model="authPassword" class="input" />
         </div>
       </div>
       <template #footer>
@@ -115,6 +115,7 @@ import { ref, reactive } from 'vue'
 import { store, toast, toastError, confirmDialog, loadAccounts, proxies, fmtTime } from '../store.js'
 import { post, put, del } from '../api.js'
 import Modal from '../components/Modal.vue'
+import PasswordInput from '../components/PasswordInput.vue'
 
 const addOpen = ref(false)
 const bulkOpen = ref(false)

@@ -381,7 +381,7 @@
 
     <Modal :open="!!backupMode" :title="backupMode === 'export' ? '导出全量加密备份' : '恢复 / 导入备份'" @close="backupMode = null">
       <div v-if="backupMode === 'export'" class="space-y-4">
-        <div><label class="label">设置备份加密密码 *</label><input v-model="backupSecret" type="password" class="input" /></div>
+        <div><label class="label">设置备份加密密码 *</label><PasswordInput v-model="backupSecret" class="input" /></div>
         <p class="text-[13px] text-slate-500">备份包含 Session 与密钥，必须加密。忘记密码将无法恢复。</p>
       </div>
       <div v-else class="space-y-4">
@@ -390,7 +390,7 @@
           <input type="file" accept=".json" class="input" @change="onBackupFile" />
           <p v-if="backupFileName" class="text-[12px] text-slate-500 mt-1">已选：{{ backupFileName }}</p>
         </div>
-        <div><label class="label">备份解密密码</label><input v-model="backupSecret" type="password" class="input" /></div>
+        <div><label class="label">备份解密密码</label><PasswordInput v-model="backupSecret" class="input" /></div>
         <label class="flex items-start gap-2 min-h-[40px] text-[13px] cursor-pointer">
           <input type="checkbox" v-model="forceReauth" class="w-4 h-4 mt-0.5 accent-blue-600" />
           <span>导入后强制重新认证所有账号<span class="block text-[11px] text-slate-400">同机恢复可不勾选，保留原 Session。</span></span>
@@ -407,7 +407,7 @@
         </div>
         <div v-if="importMode === 'replace'">
           <label class="label">确认管理员密码 *</label>
-          <input v-model="confirmPassword" type="password" class="input" />
+          <PasswordInput v-model="confirmPassword" class="input" />
         </div>
       </div>
       <template #footer>
@@ -425,6 +425,7 @@ import { ref, reactive, computed, watch } from 'vue'
 import { store, toast, toastError, confirmDialog, loadSettings, loadAll, proxies } from '../store.js'
 import { get, post, put, del } from '../api.js'
 import Modal from '../components/Modal.vue'
+import PasswordInput from '../components/PasswordInput.vue'
 
 const subtabs = [
   { key: 'general', label: '调度与基础' }, { key: 'telegram', label: 'TG 凭据与通知' },
