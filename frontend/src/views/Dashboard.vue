@@ -1,34 +1,33 @@
 <template>
   <div class="space-y-5">
     <!-- Hero 仪表盘 -->
-    <section class="relative overflow-hidden rounded-[1.8rem] border border-sky-400/20 p-6 sm:p-8 shadow-2xl shadow-black/50"
-      style="background: linear-gradient(135deg, rgba(14,165,233,.22), rgba(99,102,241,.16) 45%, rgba(16,185,129,.10)), linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02));">
-      <div class="absolute -top-24 right-0 w-80 h-80 rounded-full bg-sky-400/20 blur-3xl pointer-events-none"></div>
+    <section class="relative overflow-hidden rounded-xl border border-[#232e3f] bg-[#141b26] p-6 sm:p-8"
+>
       <div class="relative flex flex-wrap items-center gap-7">
         <!-- 大号完成率环 -->
         <div class="relative w-[168px] h-[168px] shrink-0 mx-auto sm:mx-0">
           <svg viewBox="0 0 120 120" class="w-[168px] h-[168px] -rotate-90">
             <defs>
               <linearGradient id="rateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="55%" stop-color="#818cf8" />
-                <stop offset="100%" stop-color="#34d399" />
+                <stop offset="0%" stop-color="#d99a3d" />
+                <stop offset="55%" stop-color="#d99a3d" />
+                <stop offset="100%" stop-color="#b97e2c" />
               </linearGradient>
             </defs>
             <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="11" />
             <circle cx="60" cy="60" r="52" fill="none" stroke="url(#rateGrad)" stroke-width="11" stroke-linecap="round"
               :stroke-dasharray="327" :stroke-dashoffset="327 - 327 * rate"
-              style="transition: stroke-dashoffset 1s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 0 10px rgba(56,189,248,.55));" />
+              style="transition: stroke-dashoffset 1s cubic-bezier(.22,1,.36,1); " />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-[42px] leading-none font-black tracking-tight text-white">{{ Math.round(rate * 100) }}<span class="text-[20px] text-sky-300">%</span></span>
+            <span class="text-[42px] leading-none font-black tracking-tight text-white">{{ Math.round(rate * 100) }}<span class="text-[20px] text-amber-500">%</span></span>
             <span class="text-[12px] font-semibold text-slate-300 mt-1.5">今日完成率</span>
             <span class="text-[11px] text-slate-400">{{ stats.success }} 成功 · {{ stats.failed }} 异常</span>
           </div>
         </div>
 
         <div class="flex-1 min-w-[260px]">
-          <p class="text-[12px] font-bold tracking-[.2em] text-sky-300">TODAY · {{ todayLabel }}</p>
+          <p class="text-[12px] font-bold tracking-[.2em] text-amber-500">TODAY · {{ todayLabel }}</p>
           <h3 class="mt-1.5 text-[26px] sm:text-[32px] leading-tight font-black tracking-tight text-white">
             {{ stats.failed ? `今天有 ${stats.failed} 个任务异常` : pending.length ? '今天一切正常，静候调度' : '今日任务全部完成 🎉' }}
           </h3>
@@ -43,7 +42,7 @@
               <p class="text-[12px] font-semibold text-slate-300 mt-1.5">✗ 今日异常{{ stats.failed ? ' →' : '' }}</p>
             </button>
             <div class="rounded-2xl bg-black/25 border border-sky-400/25 px-4 py-3.5">
-              <p class="text-[30px] leading-none font-black text-sky-300">{{ pending.length }}</p>
+              <p class="text-[30px] leading-none font-black text-amber-500">{{ pending.length }}</p>
               <p class="text-[12px] font-semibold text-slate-300 mt-1.5">◷ 待执行</p>
             </div>
           </div>
@@ -132,7 +131,7 @@
       </button>
       <div class="card p-5">
         <p class="text-[12px] font-semibold text-slate-400">◷ 下一次调度</p>
-        <p class="text-[20px] font-black text-sky-300 mt-2">{{ pending.length ? fmtTime(pending[0].nextRun) : '—' }}</p>
+        <p class="text-[20px] font-black text-amber-500 mt-2">{{ pending.length ? fmtTime(pending[0].nextRun) : '—' }}</p>
         <p class="text-[12px] text-slate-400 truncate">{{ pending.length ? pending[0].jobName : '暂无待执行' }}</p>
       </div>
       <div class="card p-5">
