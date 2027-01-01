@@ -7,6 +7,9 @@
 html { -webkit-tap-highlight-color: transparent; }
 body {
   font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .005em;
   background: #0c1118;
   background-attachment: fixed;
   color: #e6edf7;
@@ -16,27 +19,27 @@ body {
 *::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .28); border-radius: 99px; }
 *::-webkit-scrollbar-track { background: transparent; }
 
-.btn { @apply inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 rounded-xl text-[13px] font-semibold transition disabled:opacity-50 disabled:pointer-events-none active:scale-[.98]; }
+.btn { @apply inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-lg text-[13px] font-semibold transition disabled:opacity-50 disabled:pointer-events-none active:scale-[.98]; }
 .btn-primary { @apply btn; background: #d99a3d; color: #1a1408; }
 .btn-primary:hover { filter: brightness(1.12); }
 .btn-ghost { @apply btn text-slate-200 border border-white/10 bg-white/[.04] hover:bg-white/[.09]; }
 .btn-danger { @apply btn text-white; background: #b23a48; }
-.icon-btn { @apply inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-300 border border-white/10 bg-white/[.04] hover:bg-white/[.1] hover:text-white transition disabled:opacity-50 disabled:pointer-events-none active:scale-95; }
-.input { @apply w-full min-h-[42px] px-3 py-2 rounded-xl text-[13px] text-slate-100 outline-none transition border border-white/10 bg-white/[.04] placeholder:text-slate-500 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/25 focus:bg-white/[.06]; }
+.icon-btn { @apply inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-300 border border-white/10 bg-white/[.04] hover:bg-white/[.1] hover:text-white transition disabled:opacity-50 disabled:pointer-events-none active:scale-95; }
+.input { @apply w-full min-h-[44px] px-3.5 py-2 rounded-lg text-[13px] text-slate-100 outline-none transition border border-white/10 bg-white/[.04] placeholder:text-slate-500 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/25 focus:bg-white/[.06]; }
 select.input option { background: #0e1626; color: #e6edf7; }
-.label { @apply block text-[13px] font-semibold text-slate-300 mb-1.5; }
+.label { @apply block text-[12.5px] font-semibold text-slate-400 mb-2; }
 .card {
   background: #141b26;
   border: 1px solid rgba(148, 163, 184, .16);
-  border-radius: .75rem;
+  border-radius: .625rem;
   box-shadow: none;
-  backdrop-filter: blur(8px);
+
 }
-.badge { @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap; }
-.chip { @apply inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-full text-[13px] font-semibold text-slate-400 border border-transparent hover:bg-white/[.06] hover:text-slate-100 transition whitespace-nowrap; }
+.badge { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap; }
+.chip { @apply inline-flex items-center gap-1 min-h-[38px] px-3.5 rounded-lg text-[13px] font-semibold text-slate-400 border border-transparent hover:bg-white/[.06] hover:text-slate-100 transition whitespace-nowrap; }
 .chip-active { @apply border-amber-500/50; background: #d99a3d; color: #1a1408; }
-.th { @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap; background: rgba(255,255,255,.03); }
-.td { @apply px-4 py-3 text-[13px] text-slate-300 align-middle; }
+.th { @apply px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap; background: rgba(255,255,255,.03); }
+.td { @apply px-4 py-2.5 text-[13px] text-slate-300 align-middle; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .toast-in { animation: toast-in .25s ease-out; }
@@ -80,3 +83,9 @@ select.input option { background: #0e1626; color: #e6edf7; }
 .border-cyan-200 { border-color: rgba(34,211,238,.35) !important; }
 .bg-blue-600 { background-color: #0284c7 !important; }
 .hover\:bg-blue-700:hover { background-color: #0369a1 !important; }
+
+/* 结构改版:分区标题/空状态/数据字阶 */
+.sec-title { @apply text-[12px] font-bold tracking-[.14em] text-slate-400; }
+.empty { @apply py-14 text-center text-[13.5px] text-slate-400; }
+.stat-num { @apply font-black tracking-tight leading-none; font-variant-numeric: tabular-nums; }
+@media (max-width:640px){ .btn,.chip{min-height:42px} .icon-btn{width:40px;height:40px} }
